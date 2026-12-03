@@ -8,28 +8,13 @@
 import { REGLAGES, PERIODES, libellePeriode } from "./config.js";
 import { nouveauCanvas } from "./pixelart.js";
 
-// Rempli au démarrage (main.js) : IMAGES_EXPO[période][image]
-//   = { titre, vignette (canvas), grand (canvas), temporaire (true si visuel temporaire) }
+// Rempli au démarrage (main.js) : IMAGES_EXPO[période][image] = {
+//   titre      : texte facultatif (config.js)
+//   source     : l'image complète (canvas), posée sur le mur de la salle 3D
+//   url        : adresse de l'image, pour l'afficher en grand et bien nette
+//   temporaire : true si c'est un visuel temporaire (image introuvable)
+// }
 export const IMAGES_EXPO = [];
-
-// Nom du sprite KAPLAY d'une œuvre : "oeuvre-<période>-<image>-<taille>"
-// taille = "vignette" (dans le cadre) ou "grand" (vue de près)
-export function nomSpriteOeuvre(indexPeriode, indexImage, taille) {
-  return `oeuvre-${indexPeriode}-${indexImage}-${taille}`;
-}
-
-// Redimensionne une image avec lissage (pour que les photos restent belles
-// malgré le mode "pixels nets" du jeu), en gardant ses proportions.
-function redimensionner(source, max, lisser) {
-  const echelle = Math.min(max.largeur / source.width, max.hauteur / source.height);
-  const c = nouveauCanvas(Math.max(1, Math.round(source.width * echelle)),
-                          Math.max(1, Math.round(source.height * echelle)));
-  const ctx = c.getContext("2d");
-  ctx.imageSmoothingEnabled = lisser;
-  ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(source, 0, 0, c.width, c.height);
-  return c;
-}
 
 // Charge une image du disque. Renvoie un canvas, ou null en cas d'échec.
 function chargerImageFichier(chemin) {
@@ -89,21 +74,11 @@ export async function preparerImagesExpo() {
       const source = canvas || creerVisuelTemporaire(periode, i + 1, oeuvre.fichier);
       return {
         titre: oeuvre.titre || "",
-        vignette: redimensionner(source, REGLAGES.vignetteMax, true),
-        grand: redimensionner(source, REGLAGES.grandMax, !!canvas), // visuel temporaire : net
+        source,
+        url: canvas ? oeuvre.fichier : source.toDataURL(),
         temporaire: !canvas,
       };
     }))
   ));
   IMAGES_EXPO.splice(0, IMAGES_EXPO.length, ...resultat);
-}
-
-// Enregistre les images comme sprites KAPLAY (appelé après kaplay()).
-export function chargerSpritesOeuvres() {
-  IMAGES_EXPO.forEach((oeuvres, p) => {
-    oeuvres.forEach((oeuvre, i) => {
-      loadSprite(nomSpriteOeuvre(p, i, "vignette"), oeuvre.vignette);
-      loadSprite(nomSpriteOeuvre(p, i, "grand"), oeuvre.grand);
-    });
-  });
 }

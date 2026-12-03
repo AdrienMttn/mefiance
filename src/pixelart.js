@@ -107,7 +107,7 @@ const PATTES_COTE = [
   ["......oooo......", "................"],
 ];
 
-function creerFeuillePingouin(palette) {
+export function creerFeuillePingouin(palette) {
   const c = nouveauCanvas(16 * 9, 16);
   const ctx = c.getContext("2d");
   const directions = [
@@ -200,7 +200,7 @@ function creerPorte() {
 }
 
 // Plante en pot (16 x 16)
-function creerPlante() {
+export function creerPlante() {
   const c = nouveauCanvas(16, 16);
   dessinerMotif(c.getContext("2d"), [
     "......g..g......",
