@@ -4,8 +4,8 @@
 // =====================================================================
 
 import kaplay from "kaplay";
-import { REGLAGES } from "./config.js";
-import { chargerSpritesPixelArt } from "./pixelart.js";
+import { REGLAGES, PERIODES } from "./config.js";
+import { chargerSpritesPixelArt, chargerBannieres } from "./pixelart.js";
 import { preparerImagesExpo, chargerSpritesOeuvres } from "./images.js";
 import { sceneHall } from "./scenes/hall.js";
 import { sceneSalle } from "./scenes/salle.js";
@@ -41,6 +41,7 @@ async function demarrer() {
   // size 8 + filtre "nearest" : texte pixel parfaitement net
   loadFont(REGLAGES.police, FICHIER_POLICE, { size: 8, filter: "nearest" });
   chargerSpritesPixelArt();
+  chargerBannieres(PERIODES.map((p) => p.couleur));
   chargerSpritesOeuvres();
 
   scene("hall", sceneHall);

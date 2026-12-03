@@ -5,6 +5,11 @@
 import { REGLAGES, PERIODES, libellePeriode } from "../config.js";
 import { creerPingouin, suivreAvecCamera, afficherAide } from "../joueur.js";
 import { trouverBloc, ajouterObstacle, ajouterPlaque } from "../decor.js";
+import { NOMS_SCULPTURES } from "../pixelart.js";
+import { ajouterVisiteur, ajouterVisiteurAssis, ajouterGardien, ajouterApplique,
+  ajouterSculpture, ajouterCordon, ajouterPoussiere } from "../vie.js";
+
+const NOMBRE_VISITEURS = 6;   // visiteurs qui se promènent dans le hall
 
 // Plan du hall, une lettre = une tuile de 16 x 16 pixels.
 //   #  mur                 (espace) sol
@@ -12,15 +17,17 @@ import { trouverBloc, ajouterObstacle, ajouterPlaque } from "../decor.js";
 //         (une porte = un bloc de 3 x 2 tuiles portant le même chiffre)
 //   P  position de départ du pingouin
 //   v  plante     b  banc     S  statue (bloc 2 x 2)     r  tapis
+//   l  mur avec applique (bougie)      n  mur avec bannière (2 tuiles de haut)
+//   o  sculpture sur socle             g  gardien
 // Vous pouvez modifier ce plan librement : déplacer les portes,
 // agrandir le hall, ajouter des plantes... tout se recalcule.
 export const PLAN_HALL = [
   "########################################",
-  "#####111######222######333######444#####",
-  "#####111######222######333######444#####",
+  "#####111##nn##222##nn##333##nn##444#####",
+  "##l##111#l##l#222#l##l#333#l##l#444##l##",
   "#v        v        vv        v        v#",
   "#                                      #",
-  "#                                      #",
+  "#   o                              o   #",
   "#       b                     b        #",
   "#                                      #",
   "#                                      #",
@@ -28,16 +35,28 @@ export const PLAN_HALL = [
   "#  rrrrrrrrrrrrrrrrSSrrrrrrrrrrrrrrrr  #",
   "#  rrrrrrrrrrrrrrrrSSrrrrrrrrrrrrrrrr  #",
   "#  rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr  #",
-  "#                                      #",
+  "#                     g                #",
   "#                  P                   #",
   "#       b                     b        #",
-  "#                                      #",
+  "#   o                              o   #",
   "#                                      #",
   "#v        v        vv        v        v#",
   "#####555######666######777######888#####",
   "#####555######666######777######888#####",
   "########################################",
 ];
+
+// Indice de la période dont la porte est la plus proche (pour la couleur des bannières)
+function porteLaPlusProche(x, y) {
+  let meilleure = 0, distance = Infinity;
+  PERIODES.forEach((_, i) => {
+    const bloc = trouverBloc(PLAN_HALL, String(i + 1));
+    if (!bloc) return;
+    const d = Math.hypot(bloc.x + bloc.largeur / 2 - x, bloc.y + bloc.hauteur / 2 - y);
+    if (d < distance) { distance = d; meilleure = i; }
+  });
+  return meilleure;
+}
 
 export function sceneHall(options = {}) {
   const T = REGLAGES.tuile;
@@ -58,14 +77,24 @@ export function sceneHall(options = {}) {
   add([text("MUSEE DU TEMPS", { size: 16 }), pos(largeurCarte / 2, 7 * T + 4), anchor("center"), color("#6b4425"), z(-8)]);
   add([text("2006 - 2046", { size: 8 }), pos(largeurCarte / 2, 8 * T + 2), anchor("center"), color("#6b4425"), z(-8)]);
 
-  // --- Murs, plantes, bancs, départ ---
+  // --- Murs, plantes, bancs, décor, départ ---
   let depart = vec2(largeurCarte / 2, hauteurCarte / 2);
+  const solLibre = [];       // tuiles où les visiteurs peuvent aller
+  let numSculpture = 0;
   PLAN_HALL.forEach((ligne, ty) => [...ligne].forEach((c, tx) => {
     const p = vec2(tx * T, ty * T);
-    if (c === "#") ajouterObstacle([sprite("mur"), pos(p), "mur"]);
+    if ("#ln".includes(c)) ajouterObstacle([sprite("mur"), pos(p), "mur"]);
+    if (c === "l") ajouterApplique(p.x + T / 2, p.y + 1);
+    if (c === "n") add([sprite(`banniere-${porteLaPlusProche(tx + 0.5, ty)}`), pos(p), z(2)]);
     if (c === "v") ajouterObstacle([sprite("plante"), pos(p), z(4)], new Rect(vec2(3, 8), 10, 8));
-    if (c === "b") ajouterObstacle([sprite("banc"), pos(p), z(4)], new Rect(vec2(0, 3), 32, 10));
+    if (c === "b") {
+      ajouterObstacle([sprite("banc"), pos(p), z(4)], new Rect(vec2(0, 3), 32, 10));
+      if (rand() < 0.5) ajouterVisiteurAssis(p);
+    }
+    if (c === "o") ajouterSculpture(NOMS_SCULPTURES[numSculpture++ % NOMS_SCULPTURES.length], p.x, p.y);
+    if (c === "g") ajouterGardien(p);
     if (c === "P") depart = p;
+    if ((c === " " || c === "P") && ty > 3 && ty < PLAN_HALL.length - 4) solLibre.push(p.add(T / 2, T / 2));
   }));
 
   // --- Statue dorée du pingouin sur son socle ---
@@ -75,7 +104,19 @@ export function sceneHall(options = {}) {
     ajouterObstacle([rect(statue.largeur * T, statue.hauteur * T), pos(sx, sy), color("#6d6a7c"),
       outline(2, rgb("#3c3a48")), z(3)]);
     add([sprite("statue", { frame: 0 }), pos(sx + statue.largeur * T / 2, sy + 4), anchor("top"), z(4)]);
+    ajouterCordon(sx - 10, sy - 2, statue.largeur * T + 20, statue.hauteur * T + 12);
   }
+
+  // --- Visiteurs qui se promènent ---
+  const pointsInteret = [];
+  if (statue) pointsInteret.push({ point: vec2(statue.x * T + T, (statue.y + statue.hauteur) * T + 22), direction: "haut" });
+  PLAN_HALL.forEach((ligne, ty) => [...ligne].forEach((c, tx) => {
+    if (c === "o") pointsInteret.push({ point: vec2(tx * T + T / 2, ty * T + 30), direction: "haut" });
+  }));
+  for (let i = 0; i < NOMBRE_VISITEURS; i++) {
+    ajouterVisiteur(choose(solLibre).sub(8, 12), () => choose(solLibre), pointsInteret);
+  }
+  ajouterPoussiere(largeurCarte, hauteurCarte, 40);
 
   // --- Les 8 portes ---
   PERIODES.forEach((periode, i) => {
