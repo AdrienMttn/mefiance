@@ -8,11 +8,15 @@ import { REGLAGES, PERIODES, libellePeriode } from "../config.js";
 import { IMAGES_EXPO, nomSpriteOeuvre } from "../images.js";
 import { creerPingouin, suivreAvecCamera, afficherAide } from "../joueur.js";
 import { ajouterObstacle, ajouterPlaque } from "../decor.js";
+import { NOMS_SCULPTURES } from "../pixelart.js";
+import { ajouterVisiteur, ajouterGardien, ajouterApplique, ajouterHalo,
+  ajouterSculpture, ajouterPoussiere } from "../vie.js";
 
 const SALLE = {
   largeurTuiles: 30,     // largeur de la salle (en tuiles)
   hauteurMin: 18,        // hauteur minimale (en tuiles)
   cadresParRangee: 4,
+  visiteurs: 3,          // visiteurs qui se promènent dans la salle
   hauteurRangee: 5,      // place verticale d'une rangée de cadres (en tuiles)
 };
 
@@ -44,6 +48,19 @@ export function sceneSalle({ indexPeriode }) {
   add([rect(largeurCarte - 2 * T, 3), pos(T, 3 * T - 3), color(periode.couleur), z(1)]);
   ajouterPlaque(largeurCarte / 2, T - 4, `SALLE ${libellePeriode(periode)}`, periode.couleur);
 
+  // --- Appliques et bannières sur le mur du haut ---
+  [4, 11, L - 12, L - 5].forEach((tx) => ajouterApplique(tx * T + T / 2, 2 * T + 1));
+  [7, L - 8].forEach((tx) => add([sprite(`banniere-${indexPeriode}`), pos(tx * T, T - 2), z(2)]));
+
+  // --- Sculptures, panneaux et bancs près de la sortie ---
+  [[3, 4], [L - 4, L - 5]].forEach(([tx, txPanneau], k) => {
+    const nom = NOMS_SCULPTURES[(indexPeriode + k) % NOMS_SCULPTURES.length];
+    ajouterSculpture(nom, tx * T, (H - 5) * T);
+    ajouterObstacle([sprite("panneau"), pos(txPanneau * T, (H - 5) * T), z(4)], new Rect(vec2(5, 12), 6, 4));
+  });
+  [8, L - 10].forEach((tx) => ajouterObstacle([sprite("banc"), pos(tx * T, (H - 5) * T), z(4)],
+    new Rect(vec2(0, 3), 32, 10)));
+
   // --- Plantes dans les coins ---
   [[1, 3], [L - 2, 3], [1, H - 3], [L - 2, H - 3]].forEach(([tx, ty]) => {
     ajouterObstacle([sprite("plante"), pos(tx * T, ty * T), z(4)], new Rect(vec2(3, 8), 10, 8));
@@ -71,7 +88,8 @@ export function sceneSalle({ indexPeriode }) {
     // Taille de la vignette (déjà calculée dans images.js)
     const lv = oeuvre.vignette.width, hv = oeuvre.vignette.height;
 
-    // Ombre, cadre doré (infranchissable), image, cartel
+    // Halo de lumière derrière le cadre, ombre, cadre doré (infranchissable), image, cartel
+    ajouterHalo(cx, cy, 3, 1.5);
     add([rect(lv + 10, 4), pos(cx, cy + hv / 2 + 6), anchor("top"), color(0, 0, 0), opacity(0.2), z(3)]);
     const cadre = ajouterObstacle([rect(lv + 10, hv + 10), pos(cx, cy), anchor("center"),
       color("#3a2614"), outline(2, rgb("#e0b04a")), z(4), "oeuvre", { index: i }]);
@@ -87,6 +105,18 @@ export function sceneSalle({ indexPeriode }) {
     add([text("Aucune image pour le moment", { size: 8 }), pos(largeurCarte / 2, hauteurCarte / 2 - T),
       anchor("center"), color("#2b1d12")]);
   }
+
+  // --- Gardien près de la sortie ---
+  ajouterGardien(vec2((porteX - 2) * T, (H - 3) * T - 4));
+
+  // --- Visiteurs : ils vont admirer les œuvres ---
+  const pointsInteret = cadres.map((cadre) =>
+    ({ point: vec2(cadre.pos.x, cadre.pos.y + cadre.height / 2 + 30), direction: "haut" }));
+  const pointAuHasard = () => vec2(rand(2 * T, (L - 2) * T), rand(4 * T, (H - 3) * T));
+  for (let i = 0; i < SALLE.visiteurs; i++) {
+    ajouterVisiteur(vec2(rand(3 * T, (L - 4) * T), (H - 4) * T), pointAuHasard, pointsInteret);
+  }
+  ajouterPoussiere(largeurCarte, hauteurCarte, 30);
 
   // --- Le pingouin, devant la porte de sortie ---
   const pingouin = creerPingouin(vec2(porteX * T + 16, (H - 2) * T - 26));
