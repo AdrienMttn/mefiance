@@ -26,7 +26,7 @@ export const REGLAGES = {
 //
 // POUR METTRE VOS IMAGES DÉFINITIVES :
 //   1. soit vous remplacez les fichiers du dossier images/<période>/
-//      en gardant le même nom (image1.png, image2.png...)
+//      en gardant le même nom (image1.png)
 //   2. soit vous changez "fichier" ci-dessous pour pointer vers vos images.
 // Vous pouvez ajouter ou retirer autant d'images que vous voulez :
 // la salle se réorganise toute seule (4 cadres par rangée).
@@ -37,64 +37,48 @@ export const PERIODES = [
     debut: 2006, fin: 2011, couleur: "#d9534f",
     images: [
       { fichier: "images/2006-2011/image1.png", titre: "Image 1" },
-      { fichier: "images/2006-2011/image2.png", titre: "Image 2" },
-      { fichier: "images/2006-2011/image3.png", titre: "Image 3" },
     ],
   },
   {
     debut: 2011, fin: 2016, couleur: "#f0883e",
     images: [
       { fichier: "images/2011-2016/image1.png", titre: "Image 1" },
-      { fichier: "images/2011-2016/image2.png", titre: "Image 2" },
-      { fichier: "images/2011-2016/image3.png", titre: "Image 3" },
     ],
   },
   {
     debut: 2016, fin: 2021, couleur: "#e8c547",
     images: [
       { fichier: "images/2016-2021/image1.png", titre: "Image 1" },
-      { fichier: "images/2016-2021/image2.png", titre: "Image 2" },
-      { fichier: "images/2016-2021/image3.png", titre: "Image 3" },
     ],
   },
   {
     debut: 2021, fin: 2026, couleur: "#5cb85c",
     images: [
       { fichier: "images/2021-2026/image1.png", titre: "Image 1" },
-      { fichier: "images/2021-2026/image2.png", titre: "Image 2" },
-      { fichier: "images/2021-2026/image3.png", titre: "Image 3" },
     ],
   },
   {
     debut: 2026, fin: 2031, couleur: "#3fb8c4",
     images: [
       { fichier: "images/2026-2031/image1.png", titre: "Image 1" },
-      { fichier: "images/2026-2031/image2.png", titre: "Image 2" },
-      { fichier: "images/2026-2031/image3.png", titre: "Image 3" },
     ],
   },
   {
     debut: 2031, fin: 2036, couleur: "#4a7fd6",
     images: [
       { fichier: "images/2031-2036/image1.png", titre: "Image 1" },
-      { fichier: "images/2031-2036/image2.png", titre: "Image 2" },
-      { fichier: "images/2031-2036/image3.png", titre: "Image 3" },
     ],
   },
   {
     debut: 2036, fin: 2041, couleur: "#8e6bd6",
     images: [
       { fichier: "images/2036-2041/image1.png", titre: "Image 1" },
-      { fichier: "images/2036-2041/image2.png", titre: "Image 2" },
-      { fichier: "images/2036-2041/image3.png", titre: "Image 3" },
     ],
   },
   {
     debut: 2041, fin: 2046, couleur: "#d65fa8",
     images: [
       { fichier: "images/2041-2046/image1.png", titre: "Image 1" },
-      { fichier: "images/2041-2046/image2.png", titre: "Image 2" },
-      { fichier: "images/2041-2046/image3.png", titre: "Image 3" },
     ],
   },
 ];
