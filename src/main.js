@@ -1,14 +1,14 @@
 // =====================================================================
 //  DÉMARRAGE DU JEU (point d'entrée, chargé par index.html)
-//  Ordre : police -> images d'exposition -> KAPLAY -> sprites -> hall
+//  Ordre : police -> images d'exposition -> KAPLAY -> sprites et vue 3D -> hall
 // =====================================================================
 
 import kaplay from "kaplay";
 import { REGLAGES, PERIODES } from "./config.js";
 import { chargerSpritesPixelArt, chargerBannieres } from "./pixelart.js";
-import { preparerImagesExpo, chargerSpritesOeuvres } from "./images.js";
+import { preparerImagesExpo } from "./images.js";
 import { sceneHall } from "./scenes/hall.js";
-import { sceneSalle } from "./scenes/salle.js";
+import { sceneSalle, preparerVue3D } from "./scenes/salle.js";
 
 // Fichier placé dans public/ : servi tel quel à la racine du site
 const FICHIER_POLICE = "polices/PressStart2P-Regular.ttf";
@@ -42,7 +42,7 @@ async function demarrer() {
   loadFont(REGLAGES.police, FICHIER_POLICE, { size: 8, filter: "nearest" });
   chargerSpritesPixelArt();
   chargerBannieres(PERIODES.map((p) => p.couleur));
-  chargerSpritesOeuvres();
+  preparerVue3D();
 
   scene("hall", sceneHall);
   scene("salle", sceneSalle);
