@@ -43,56 +43,56 @@ export const REGLAGES = {
 
 export const PERIODES = [
   {
-    debut: 2006, fin: 2011, couleur: "#d9534f", theme: "laboratoire",
+    debut: 2006, fin: 2010, couleur: "#d9534f", theme: "laboratoire",
     images: [
       { fichier: "images/2006-2011/image1.jpg" },
     ],
     audio: { fichier: "audio/2006-2011/ambiance.mp3", boucle: false },
   },
   {
-    debut: 2011, fin: 2016, couleur: "#f0883e", theme: "connaissances",
+    debut: 2011, fin: 2015, couleur: "#f0883e", theme: "connaissances",
     images: [
       { fichier: "images/2011-2016/image1.jpg" },
     ],
     audio: { fichier: "audio/2011-2016/ambiance.mp3", boucle: false },
   },
   {
-    debut: 2016, fin: 2021, couleur: "#e8c547", theme: "univers",
+    debut: 2016, fin: 2020, couleur: "#e8c547", theme: "univers",
     images: [
       { fichier: "images/2016-2021/image1.jpg" },
     ],
     audio: { fichier: "audio/2016-2021/ambiance.mp3", boucle: false },
   },
   {
-    debut: 2021, fin: 2026, couleur: "#5cb85c", theme: "energie",
+    debut: 2021, fin: 2025, couleur: "#5cb85c", theme: "energie",
     images: [
       { fichier: "images/2021-2026/image1.jpg" },
     ],
     audio: { fichier: "audio/2021-2026/ambiance.mp3", boucle: false },
   },
   {
-    debut: 2026, fin: 2031, couleur: "#3fb8c4", theme: "stade",
+    debut: 2026, fin: 2030, couleur: "#3fb8c4", theme: "stade",
     images: [
       { fichier: "images/2026-2031/image1.jpg" },
     ],
     audio: { fichier: "audio/2026-2031/ambiance.mp3", boucle: false },
   },
   {
-    debut: 2031, fin: 2036, couleur: "#4a7fd6", theme: "antarctique",
+    debut: 2031, fin: 2035, couleur: "#4a7fd6", theme: "antarctique",
     images: [
       { fichier: "images/2031-2036/image1.jpg" },
     ],
     audio: { fichier: "audio/2031-2036/ambiance.mp3", boucle: false },
   },
   {
-    debut: 2036, fin: 2041, couleur: "#8e6bd6", theme: "ocean",
+    debut: 2036, fin: 2040, couleur: "#8e6bd6", theme: "ocean",
     images: [
       { fichier: "images/2036-2041/image1.jpg" },
     ],
     audio: { fichier: "audio/2036-2041/ambiance.mp3", boucle: false },
   },
   {
-    debut: 2041, fin: 2046, couleur: "#d65fa8", theme: "lune",
+    debut: 2041, fin: 2045, couleur: "#d65fa8", theme: "lune",
     images: [
       { fichier: "images/2041-2046/image1.jpg" },
     ],
