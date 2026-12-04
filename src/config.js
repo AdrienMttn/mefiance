@@ -13,6 +13,8 @@ export const REGLAGES = {
   distanceRegard: 3.5,   // distance max (en cases) pour regarder l'image d'une salle
   volumeAudio: 0.8,      // volume des pistes des salles (0 à 1)
   dureeFonduAudio: 1.5,  // durée du fondu quand on ressort dans le hall (secondes)
+  // Son joué quand on s'approche d'un gardien (fichier dans public/)
+  sonGardien: { fichier: "audio/gardien/kais.mp3", volume: 0.8 },
   chanceGain: 0.6,       // roulette : chance de gagner un accessoire (0 à 1)
   rechargeRoulette: 8,   // roulette : secondes à attendre entre deux lancers
 };

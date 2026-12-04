@@ -6,6 +6,7 @@
 
 import { SPRITES_VISITEURS } from "./pixelart.js";
 import { ajouterObstacle } from "./decor.js";
+import { jouerSonGardien } from "./audio.js";
 
 const VITESSE_VISITEUR = 32;   // pixels par seconde (le joueur va à 90)
 
@@ -105,14 +106,17 @@ export function ajouterGardien(position) {
     g.play(choix === "bas" ? "bas-repos" : "cote-repos");
     g.flipX = choix === "gauche";
   });
-  // Dit bonjour si le joueur passe tout près
+  // Dit bonjour (bulle + son) si le joueur passe tout près
   // (le joueur est cherché une seule fois, pas à chaque image)
   let salue = false, joueur = null;
   g.onUpdate(() => {
     if (!joueur?.exists()) joueur = get("joueur")[0];
     if (!joueur) return;
     const proche = joueur.pos.dist(g.pos) < 26;
-    if (proche && !salue) afficherBulle(g, 0);
+    if (proche && !salue) {
+      afficherBulle(g, 0);
+      jouerSonGardien();
+    }
     salue = proche;
   });
   return g;
