@@ -3,6 +3,7 @@
 // =====================================================================
 
 import { REGLAGES, PERIODES, libellePeriode } from "../config.js";
+import { arreterAudioSalle } from "../audio.js";
 import { creerPingouin, suivreAvecCamera, afficherAide } from "../joueur.js";
 import { trouverBloc, ajouterObstacle, ajouterPlaque } from "../decor.js";
 import { NOMS_SCULPTURES } from "../pixelart.js";
@@ -59,6 +60,7 @@ function porteLaPlusProche(x, y) {
 }
 
 export function sceneHall(options = {}) {
+  arreterAudioSalle(); // la piste de la salle quittée s'éteint en fondu
   const T = REGLAGES.tuile;
   const largeurCarte = PLAN_HALL[0].length * T;
   const hauteurCarte = PLAN_HALL.length * T;

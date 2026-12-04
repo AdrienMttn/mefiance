@@ -11,6 +11,7 @@
 import { REGLAGES, PERIODES, libellePeriode } from "../config.js";
 import { nouveauCanvas } from "../pixelart.js";
 import { IMAGES_EXPO } from "../images.js";
+import { jouerAudioSalle } from "../audio.js";
 import { afficherAide } from "../joueur.js";
 import { ajouterPlaque } from "../decor.js";
 import { Moteur3D } from "../salle3d/moteur.js";
@@ -55,6 +56,7 @@ export function sceneSalle({ indexPeriode }) {
   const periode = PERIODES[indexPeriode];
   const oeuvre = IMAGES_EXPO[indexPeriode]?.[0];
   const salle = construireSalle(periode.theme, periode.couleur, oeuvre.source);
+  jouerAudioSalle(periode); // la piste de la période repart du début
   const cam = { ...DEPART, balancement: 0 };
   let t = 0, pas = 0;
 
