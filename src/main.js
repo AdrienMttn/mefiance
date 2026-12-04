@@ -7,6 +7,8 @@ import kaplay from "kaplay";
 import { REGLAGES, PERIODES } from "./config.js";
 import { chargerSpritesPixelArt, chargerBannieres } from "./pixelart.js";
 import { preparerImagesExpo } from "./images.js";
+import { chargerSpritesAccessoires } from "./accessoires.js";
+import { chargerSpritesRoulette } from "./roulette.js";
 import { sceneHall } from "./scenes/hall.js";
 import { sceneSalle, preparerVue3D } from "./scenes/salle.js";
 
@@ -43,6 +45,8 @@ async function demarrer() {
   chargerSpritesPixelArt();
   chargerBannieres(PERIODES.map((p) => p.couleur));
   preparerVue3D();
+  chargerSpritesAccessoires();
+  chargerSpritesRoulette();
 
   scene("hall", sceneHall);
   scene("salle", sceneSalle);
