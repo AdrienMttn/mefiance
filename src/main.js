@@ -11,7 +11,7 @@ import { chargerSpritesAccessoires } from "./accessoires.js";
 import { chargerSpritesRoulette } from "./roulette.js";
 import { chargerSpritesCourse } from "./bonus/course.js";
 import { sceneBonus } from "./scenes/bonus.js";
-import { sceneHall } from "./scenes/hall.js";
+import { sceneHall, preparerFondHall } from "./scenes/hall.js";
 import { sceneSalle, preparerVue3D } from "./scenes/salle.js";
 
 // Fichier placé dans public/ : servi tel quel à la racine du site

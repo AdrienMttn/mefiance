@@ -96,7 +96,7 @@ export const PERIODES = [
     audio: { fichier: "audio/2036-2041/ambiance.mp3", boucle: false },
   },
   {
-    debut: 2041, fin: 2045, couleur: "#d65fa8", theme: "lune",
+    debut: 2041, fin: 2046, couleur: "#d65fa8", theme: "lune",
     images: [
       { fichier: "images/2041-2046/image1.jpg" },
     ],
