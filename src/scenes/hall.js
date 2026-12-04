@@ -9,6 +9,11 @@ import { trouverBloc, ajouterObstacle, ajouterPlaque } from "../decor.js";
 import { NOMS_SCULPTURES } from "../pixelart.js";
 import { ajouterVisiteur, ajouterVisiteurAssis, ajouterGardien, ajouterApplique,
   ajouterSculpture, ajouterCordon, ajouterPoussiere } from "../vie.js";
+import { ajouterRouletteHall, lancerRoulette, secondesAvantLancer } from "../roulette.js";
+import { habillerPingouin } from "../accessoires.js";
+import { ouvrirCollection } from "../collection.js";
+
+const DISTANCE_ROULETTE = 44; // distance (pixels) pour pouvoir lancer la roulette
 
 const NOMBRE_VISITEURS = 6;   // visiteurs qui se promènent dans le hall
 
@@ -17,7 +22,7 @@ const NOMBRE_VISITEURS = 6;   // visiteurs qui se promènent dans le hall
 //   1..8  porte vers la salle de la période n° 1 à 8 (voir config.js)
 //         (une porte = un bloc de 3 x 2 tuiles portant le même chiffre)
 //   P  position de départ du pingouin
-//   v  plante     b  banc     S  statue (bloc 2 x 2)     r  tapis
+//   v  plante     b  banc     S  roulette des récompenses (bloc 2 x 2)     r  tapis
 //   l  mur avec applique (bougie)      n  mur avec bannière (2 tuiles de haut)
 //   o  sculpture sur socle             g  gardien
 // Vous pouvez modifier ce plan librement : déplacer les portes,
@@ -99,13 +104,14 @@ export function sceneHall(options = {}) {
     if ((c === " " || c === "P") && ty > 3 && ty < PLAN_HALL.length - 4) solLibre.push(p.add(T / 2, T / 2));
   }));
 
-  // --- Statue dorée du pingouin sur son socle ---
+  // --- Roulette des récompenses sur son socle (à la place de l'ancienne statue) ---
   const statue = trouverBloc(PLAN_HALL, "S");
+  let roulette = null;
   if (statue) {
     const sx = statue.x * T, sy = statue.y * T;
     ajouterObstacle([rect(statue.largeur * T, statue.hauteur * T), pos(sx, sy), color("#6d6a7c"),
       outline(2, rgb("#3c3a48")), z(3)]);
-    add([sprite("statue", { frame: 0 }), pos(sx + statue.largeur * T / 2, sy + 4), anchor("top"), z(4)]);
+    roulette = ajouterRouletteHall({ x: sx, y: sy, largeur: statue.largeur * T, hauteur: statue.hauteur * T });
     ajouterCordon(sx - 10, sy - 2, statue.largeur * T + 20, statue.hauteur * T + 12);
   }
 
@@ -150,7 +156,7 @@ export function sceneHall(options = {}) {
       depart = vec2(x, enHaut ? (bloc.y + bloc.hauteur) * T + 4 : bloc.y * T - 20);
     }
   }
-  const pingouin = creerPingouin(depart);
+  const pingouin = habillerPingouin(creerPingouin(depart));
   if (options.depuisPorte !== undefined) {
     const enHaut = trouverBloc(PLAN_HALL, String(options.depuisPorte + 1))?.y < PLAN_HALL.length / 2;
     pingouin.direction = enHaut ? "bas" : "haut";
@@ -162,5 +168,37 @@ export function sceneHall(options = {}) {
     go("salle", { indexPeriode: porte.indexPeriode });
   });
 
-  afficherAide("Flèches / ZQSD : se déplacer   Porte : entrer");
+  const AIDE = "ZQSD : bouger  Porte : entrer  I : accessoires";
+  const aide = afficherAide(AIDE);
+
+  // --- Roulette et collection d'accessoires ---
+  // uiOuverte : une fenêtre (roulette ou collection) est affichée.
+  // On la libère une fraction de seconde après la fermeture, pour que la
+  // touche qui ferme une fenêtre n'en rouvre pas une aussitôt.
+  let uiOuverte = false;
+  const ouvrirUI = () => { uiOuverte = true; pingouin.bloque = true; aide.text = ""; };
+  const fermerUI = () => wait(0.15, () => { uiOuverte = false; pingouin.bloque = false; });
+  const presDeLaRoulette = () => roulette && pingouin.centre().dist(roulette.centre) < DISTANCE_ROULETTE;
+
+  function voirCollection() {
+    ouvrirUI();
+    ouvrirCollection(() => { pingouin.rafraichirTenue(); fermerUI(); });
+  }
+
+  onUpdate(() => {
+    if (uiOuverte) return;
+    if (!presDeLaRoulette()) { aide.text = AIDE; return; }
+    const attente = secondesAvantLancer();
+    aide.text = attente > 0 ? `Roulette : encore ${attente} s` : "Espace : lancer la roulette";
+  });
+
+  onKeyPress(["space", "enter"], () => {
+    if (uiOuverte || !presDeLaRoulette() || secondesAvantLancer() > 0) return;
+    ouvrirUI();
+    lancerRoulette((gagne, ouvrirLaCollection) => {
+      if (ouvrirLaCollection) voirCollection();
+      else fermerUI();
+    });
+  });
+  onKeyPress("i", () => { if (!uiOuverte) voirCollection(); });
 }
