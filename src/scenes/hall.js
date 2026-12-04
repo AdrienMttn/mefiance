@@ -6,7 +6,7 @@ import { REGLAGES, PERIODES, libellePeriode } from "../config.js";
 import { arreterAudioSalle } from "../audio.js";
 import { creerPingouin, suivreAvecCamera, afficherAide } from "../joueur.js";
 import { trouverBloc, ajouterObstacle, ajouterPlaque } from "../decor.js";
-import { NOMS_SCULPTURES } from "../pixelart.js";
+import { NOMS_SCULPTURES, nouveauCanvas, creerParquet, creerMur } from "../pixelart.js";
 import { ajouterVisiteur, ajouterVisiteurAssis, ajouterGardien, ajouterApplique,
   ajouterSculpture, ajouterCordon, ajouterPoussiere } from "../vie.js";
 import { ajouterRouletteHall, lancerRoulette, secondesAvantLancer } from "../roulette.js";
@@ -64,14 +64,52 @@ function porteLaPlusProche(x, y) {
   return meilleure;
 }
 
+const EST_MUR = (c) => "#ln".includes(c);
+
+// ---------------------------------------------------------------------
+//  OPTIMISATION : le sol et les murs du hall ne bougent jamais.
+//  Au lieu de ~1000 petites tuiles dessinées à chaque image, on les
+//  dessine UNE fois dans une grande image (appelé au démarrage, main.js).
+// ---------------------------------------------------------------------
+export function preparerFondHall() {
+  const T = REGLAGES.tuile;
+  const c = nouveauCanvas(PLAN_HALL[0].length * T, PLAN_HALL.length * T);
+  const ctx = c.getContext("2d");
+  const parquet = creerParquet(), mur = creerMur();
+  PLAN_HALL.forEach((ligne, ty) => [...ligne].forEach((car, tx) => {
+    ctx.drawImage(EST_MUR(car) ? mur : parquet, tx * T, ty * T);
+  }));
+  loadSprite("fond-hall", c);
+}
+
+// Regroupe les tuiles de mur en grands rectangles : quelques dizaines de
+// zones de collision au lieu de plus de 200 (c'était la cause des lenteurs).
+function rectanglesDeMurs(plan) {
+  const restants = plan.map((ligne) => [...ligne].map(EST_MUR));
+  const rects = [];
+  restants.forEach((ligne, y) => ligne.forEach((estMur, x) => {
+    if (!estMur) return;
+    let l = 0;                                   // le plus large possible...
+    while (restants[y][x + l]) l++;
+    let h = 1;                                   // ...puis le plus haut possible
+    while (restants[y + h] && restants[y + h].slice(x, x + l).every(Boolean)) h++;
+    for (let j = 0; j < h; j++) for (let i = 0; i < l; i++) restants[y + j][x + i] = false;
+    rects.push({ x, y, l, h });
+  }));
+  return rects;
+}
+
 export function sceneHall(options = {}) {
   arreterAudioSalle(); // la piste de la salle quittée s'éteint en fondu
   const T = REGLAGES.tuile;
   const largeurCarte = PLAN_HALL[0].length * T;
   const hauteurCarte = PLAN_HALL.length * T;
 
-  // --- Sol (une seule grande image répétée) ---
-  add([sprite("parquet", { tiled: true, width: largeurCarte, height: hauteurCarte }), pos(0, 0), z(-10)]);
+  // --- Sol et murs : une seule image préparée au démarrage ---
+  add([sprite("fond-hall"), pos(0, 0), z(-10)]);
+  rectanglesDeMurs(PLAN_HALL).forEach(({ x, y, l, h }) => {
+    add([pos(x * T, y * T), area({ shape: new Rect(vec2(0), l * T, h * T) }), body({ isStatic: true }), "mur"]);
+  });
 
   // --- Tapis ---
   const tapis = trouverBloc(PLAN_HALL, "r");
@@ -90,7 +128,6 @@ export function sceneHall(options = {}) {
   let numSculpture = 0;
   PLAN_HALL.forEach((ligne, ty) => [...ligne].forEach((c, tx) => {
     const p = vec2(tx * T, ty * T);
-    if ("#ln".includes(c)) ajouterObstacle([sprite("mur"), pos(p), "mur"]);
     if (c === "l") ajouterApplique(p.x + T / 2, p.y + 1);
     if (c === "n") add([sprite(`banniere-${porteLaPlusProche(tx + 0.5, ty)}`), pos(p), z(2)]);
     if (c === "v") ajouterObstacle([sprite("plante"), pos(p), z(4)], new Rect(vec2(3, 8), 10, 8));

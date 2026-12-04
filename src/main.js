@@ -9,7 +9,7 @@ import { chargerSpritesPixelArt, chargerBannieres } from "./pixelart.js";
 import { preparerImagesExpo } from "./images.js";
 import { chargerSpritesAccessoires } from "./accessoires.js";
 import { chargerSpritesRoulette } from "./roulette.js";
-import { sceneHall } from "./scenes/hall.js";
+import { sceneHall, preparerFondHall } from "./scenes/hall.js";
 import { sceneSalle, preparerVue3D } from "./scenes/salle.js";
 
 // Fichier placé dans public/ : servi tel quel à la racine du site
@@ -44,6 +44,7 @@ async function demarrer() {
   loadFont(REGLAGES.police, FICHIER_POLICE, { size: 8, filter: "nearest" });
   chargerSpritesPixelArt();
   chargerBannieres(PERIODES.map((p) => p.couleur));
+  preparerFondHall();
   preparerVue3D();
   chargerSpritesAccessoires();
   chargerSpritesRoulette();

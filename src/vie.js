@@ -106,9 +106,10 @@ export function ajouterGardien(position) {
     g.flipX = choix === "gauche";
   });
   // Dit bonjour si le joueur passe tout près
-  let salue = false;
+  // (le joueur est cherché une seule fois, pas à chaque image)
+  let salue = false, joueur = null;
   g.onUpdate(() => {
-    const joueur = get("joueur")[0];
+    if (!joueur?.exists()) joueur = get("joueur")[0];
     if (!joueur) return;
     const proche = joueur.pos.dist(g.pos) < 26;
     if (proche && !salue) afficherBulle(g, 0);
@@ -153,18 +154,30 @@ export function ajouterCordon(x, y, largeur, hauteur) {
   ajouterObstacle([pos(x - 3, y - 6), rect(largeur + 6, hauteur + 4), opacity(0)]);
 }
 
-// Grains de poussière qui flottent dans la lumière
+// Grains de poussière qui flottent dans la lumière.
+// Un seul objet dessine tous les grains (bien plus léger qu'un objet par grain).
 export function ajouterPoussiere(largeur, hauteur, nombre = 25) {
-  for (let i = 0; i < nombre; i++) {
-    const vitesse = vec2(rand(-4, 4), rand(-6, -2));
-    const phase = rand(0, 6);
-    const grain = add([rect(1, 1), pos(rand(0, largeur), rand(0, hauteur)), color("#fff1c9"), opacity(0.5), z(30)]);
-    grain.onUpdate(() => {
-      grain.pos = grain.pos.add(vitesse.x * dt() + Math.sin(time() + phase) * 0.05, vitesse.y * dt());
-      if (grain.pos.y < 0) grain.pos = vec2(rand(0, largeur), hauteur);
-      if (grain.pos.x < 0) grain.pos.x = largeur;
-      if (grain.pos.x > largeur) grain.pos.x = 0;
-      grain.opacity = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(time() * 2 + phase));
-    });
-  }
+  const grains = Array.from({ length: nombre }, () => ({
+    x: rand(0, largeur), y: rand(0, hauteur),
+    vx: rand(-4, 4), vy: rand(-6, -2), phase: rand(0, 6),
+  }));
+  const couleur = rgb("#fff1c9");
+  const nuage = add([pos(0, 0), z(30)]);
+  nuage.onUpdate(() => {
+    const d = dt(), t = time();
+    for (const g of grains) {
+      g.x += g.vx * d + Math.sin(t + g.phase) * 0.05;
+      g.y += g.vy * d;
+      if (g.y < 0) { g.y = hauteur; g.x = rand(0, largeur); }
+      if (g.x < 0) g.x = largeur; else if (g.x > largeur) g.x = 0;
+    }
+  });
+  nuage.onDraw(() => {
+    const t = time();
+    for (const g of grains) {
+      drawRect({ pos: vec2(g.x, g.y), width: 1, height: 1, color: couleur,
+        opacity: 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * 2 + g.phase)) });
+    }
+  });
+  return nuage;
 }
