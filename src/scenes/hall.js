@@ -25,13 +25,14 @@ const NOMBRE_VISITEURS = 6;   // visiteurs qui se promènent dans le hall
 //   v  plante     b  banc     S  roulette des récompenses (bloc 2 x 2)     r  tapis
 //   l  mur avec applique (bougie)      n  mur avec bannière (2 tuiles de haut)
 //   o  sculpture sur socle             g  gardien
+//   B  porte de la salle bonus (mini-jeu "La course du temps")
 // Vous pouvez modifier ce plan librement : déplacer les portes,
 // agrandir le hall, ajouter des plantes... tout se recalcule.
 export const PLAN_HALL = [
   "########################################",
-  "#####111##nn##222##nn##333##nn##444#####",
-  "##l##111#l##l#222#l##l#333#l##l#444##l##",
-  "#v        v        vv        v        v#",
+  "#####111##nn##222#BBBB#333##nn##444#####",
+  "##l##111#l##l#222#BBBB#333#l##l#444##l##",
+  "#v        v      v    v      v        v#",
   "#                                      #",
   "#   o                              o   #",
   "#       b                     b        #",
@@ -146,6 +147,15 @@ export function sceneHall(options = {}) {
     ajouterPlaque(centreX, plaqueY, libellePeriode(periode), periode.couleur);
   });
 
+  // --- Porte de la salle bonus (au fond du hall) ---
+  const blocBonus = trouverBloc(PLAN_HALL, "B");
+  if (blocBonus) {
+    const bx = blocBonus.x * T, by = blocBonus.y * T, bl = blocBonus.largeur * T, bh = blocBonus.hauteur * T;
+    ajouterObstacle([sprite("porte", { width: bl, height: bh }), pos(bx, by), z(2), "porte-bonus"]);
+    add([rect(bl, 2), pos(bx, by + bh - 2), color("#f6d66b"), z(3)]);
+    ajouterPlaque(bx + bl / 2, by + 2, "BONUS", "#f6d66b"); // panneau posé sur la porte
+  }
+
   // --- Le pingouin ---
   // Au retour d'une salle, on réapparaît devant la porte d'où l'on vient.
   if (options.depuisPorte !== undefined) {
@@ -156,7 +166,12 @@ export function sceneHall(options = {}) {
       depart = vec2(x, enHaut ? (bloc.y + bloc.hauteur) * T + 4 : bloc.y * T - 20);
     }
   }
+  // Au retour de la salle bonus, on réapparaît devant sa porte
+  if (options.depuisBonus && blocBonus) {
+    depart = vec2(blocBonus.x * T + blocBonus.largeur * T / 2 - 8, (blocBonus.y + blocBonus.hauteur) * T + 4);
+  }
   const pingouin = habillerPingouin(creerPingouin(depart));
+  if (options.depuisBonus) pingouin.direction = "bas";
   if (options.depuisPorte !== undefined) {
     const enHaut = trouverBloc(PLAN_HALL, String(options.depuisPorte + 1))?.y < PLAN_HALL.length / 2;
     pingouin.direction = enHaut ? "bas" : "haut";
@@ -164,6 +179,7 @@ export function sceneHall(options = {}) {
   suivreAvecCamera(pingouin, largeurCarte, hauteurCarte + 14); // +14 : place pour le bandeau d'aide
 
   // Toucher une porte = entrer dans la salle
+  pingouin.onCollide("porte-bonus", () => go("bonus"));
   pingouin.onCollide("porte", (porte) => {
     go("salle", { indexPeriode: porte.indexPeriode });
   });
