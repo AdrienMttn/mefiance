@@ -91,3 +91,17 @@ function debloquer() {
   enAttente = null;
 }
 ["pointerdown", "keydown", "touchstart"].forEach((type) => window.addEventListener(type, debloquer, true));
+
+// ---------------------------------------------------------------------
+//  SON DU GARDIEN : joué quand le joueur s'approche d'un gardien.
+//  S'il est déjà en train de jouer, on ne le relance pas.
+// ---------------------------------------------------------------------
+export function jouerSonGardien() {
+  const reglage = REGLAGES.sonGardien;
+  if (!reglage?.fichier) return;
+  const piste = obtenirPiste(reglage.fichier);
+  if (!piste.disponible || !piste.element.paused) return;
+  piste.element.volume = reglage.volume ?? REGLAGES.volumeAudio;
+  piste.element.currentTime = 0;
+  piste.element.play()?.catch(() => {}); // autoplay bloqué : tant pis, pas de son
+}

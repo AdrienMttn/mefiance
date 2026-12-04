@@ -46,6 +46,7 @@ async function demarrer() {
   loadFont(REGLAGES.police, FICHIER_POLICE, { size: 8, filter: "nearest" });
   chargerSpritesPixelArt();
   chargerBannieres(PERIODES.map((p) => p.couleur));
+  preparerFondHall();
   preparerVue3D();
   chargerSpritesAccessoires();
   chargerSpritesRoulette();

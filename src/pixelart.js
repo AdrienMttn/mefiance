@@ -407,7 +407,7 @@ function creerPanneau() {
 // ---------------------------------------------------------------------
 
 // Parquet du hall (16 x 16)
-function creerParquet() {
+export function creerParquet() {
   const c = nouveauCanvas(16, 16);
   const ctx = c.getContext("2d");
   const teintes = ["#b98552", "#ad7a49", "#c08b57", "#a97646"];
@@ -440,7 +440,7 @@ function creerDalle() {
 }
 
 // Mur en pierre vu de dessus (16 x 16)
-function creerMur() {
+export function creerMur() {
   const c = nouveauCanvas(16, 16);
   const ctx = c.getContext("2d");
   ctx.fillStyle = "#4b405e";
